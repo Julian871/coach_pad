@@ -29,6 +29,12 @@ public class UserService {
         );
     }
 
+    public UserEntity getUserByTelegramId(Long id) {
+        return userRepository.findByTelegramId(id).orElseThrow(
+                () -> new ApiException("User not found", HttpStatus.UNAUTHORIZED)
+        );
+    }
+
     public UserStatisticResponse getUserStatistic() {
         Long userId = securityUtil.getCurrentUserId();
         UserEntity user = getUserById(userId);

@@ -26,7 +26,7 @@ public class AdminService {
     private Long targetUserId;
 
     public List<AppointmentResponse> getTodayAppointmentsForTrainer() {
-        UserEntity user = userService.getUserById(targetUserId);
+        UserEntity user = userService.getUserByTelegramId(targetUserId);
 
         LocalDate today = LocalDate.now();
         LocalDateTime startTime = today.atStartOfDay();
