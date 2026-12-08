@@ -47,7 +47,7 @@ telegram:
   bot:
     token: ${TELEGRAM_BOT_TOKEN}
 admin:
-  target-user-id: 1270356753
+  target-user-id: ${TARGET_USER_ID}
 
 logging:
   level:
