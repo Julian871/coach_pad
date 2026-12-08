@@ -46,6 +46,8 @@ jwt:
 telegram:
   bot:
     token: ${TELEGRAM_BOT_TOKEN}
+admin:
+  target-user-id: 1270356753
 
 logging:
   level:
