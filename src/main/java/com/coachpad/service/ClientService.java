@@ -2,6 +2,7 @@ package com.coachpad.service;
 
 import com.coachpad.dto.client.request.CreateClientRequest;
 import com.coachpad.dto.client.request.UpdateClientRequest;
+import com.coachpad.dto.client.response.BirthdayResponse;
 import com.coachpad.dto.client.response.ClientResponse;
 import com.coachpad.exception.ApiException;
 import com.coachpad.mapper.ClientMapper;
@@ -17,6 +18,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -136,5 +141,54 @@ public class ClientService {
             client.setAvatarUrl(null);
             clientRepository.save(client);
         }
+    }
+
+    public List<BirthdayResponse> getUpcomingBirthdays(int daysAhead) {
+        Long userId = securityUtil.getCurrentUserId();
+        List<ClientEntity> clients = clientRepository.findByUserIdAndDeletedFalse(userId, Sort.by("name"));
+
+        LocalDate today = LocalDate.now();
+        LocalDate until = today.plusDays(daysAhead);
+
+        record Row(ClientEntity c, LocalDate next, long days, int age) {}
+
+        return clients.stream()
+                .filter(c -> c.getBirthDate() != null)
+                .map(c -> {
+                    LocalDate bd = c.getBirthDate().toLocalDate();
+                    LocalDate next = nextBirthday(bd, today);
+                    long days = ChronoUnit.DAYS.between(today, next);
+                    int age = next.getYear() - bd.getYear();
+                    return new Row(c, next, days, age);
+                })
+                .filter(r -> !r.next().isAfter(until))
+                .sorted(Comparator.comparing(Row::next))
+                .map(r -> new BirthdayResponse(
+                        r.c().getId(),
+                        r.c().getName(),
+                        r.c().getAvatarUrl(),
+                        r.c().getBirthDate().toLocalDate(),
+                        (int) r.days(),
+                        r.days() == 0,
+                        r.age()
+                ))
+                .toList();
+    }
+
+    private LocalDate nextBirthday(LocalDate bd, LocalDate today) {
+        LocalDate next;
+        try {
+            next = bd.withYear(today.getYear());
+        } catch (DateTimeException e) {
+            next = LocalDate.of(today.getYear(), 2, 28);
+        }
+        if (next.isBefore(today)) {
+            try {
+                next = bd.withYear(today.getYear() + 1);
+            } catch (DateTimeException e) {
+                next = LocalDate.of(today.getYear() + 1, 2, 28);
+            }
+        }
+        return next;
     }
 }

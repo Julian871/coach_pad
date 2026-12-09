@@ -2,6 +2,7 @@ package com.coachpad.controller;
 
 import com.coachpad.dto.client.request.CreateClientRequest;
 import com.coachpad.dto.client.request.UpdateClientRequest;
+import com.coachpad.dto.client.response.BirthdayResponse;
 import com.coachpad.dto.client.response.ClientResponse;
 import com.coachpad.service.ClientService;
 import jakarta.validation.Valid;
@@ -74,5 +75,13 @@ public class ClientController {
     public ResponseEntity<Void> deleteAvatar(@PathVariable Long clientId) {
         clientService.deleteAvatar(clientId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/birthdays")
+    @PreAuthorize("hasAuthority('TRAINER')")
+    public ResponseEntity<List<BirthdayResponse>> getUpcomingBirthdays(
+            @RequestParam(defaultValue = "10") int daysAhead
+    ) {
+        return ResponseEntity.ok(clientService.getUpcomingBirthdays(daysAhead));
     }
 }
